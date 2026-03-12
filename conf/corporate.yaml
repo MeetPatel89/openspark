@@ -1,0 +1,59 @@
+# Corporate environment template.
+#
+# Copy this to conf/local.yaml or use directly via OPENSPARK_ENV=corporate.
+# Fill in the values for your company's infrastructure.
+#
+# Secrets (passwords, storage keys) should ONLY come from environment
+# variables, never from this file.
+
+app_name: openspark-corp
+spark_master: "local[*]"
+spark_log_level: WARN
+
+input_base_path: data/sample
+output_base_path: data/output
+
+# ── Proxy ────────────────────────────────────────────────────────────────────
+# Usually set via env vars (HTTP_PROXY, HTTPS_PROXY) in your shell profile.
+# Listed here for completeness; env vars take precedence.
+# http_proxy: "http://proxy.corp.example.com:8080"
+# https_proxy: "http://proxy.corp.example.com:8080"
+# no_proxy: "localhost,127.0.0.1,.corp.example.com"
+
+# ── SSL / certificates ──────────────────────────────────────────────────────
+# Corporate CA bundle for Python HTTP requests (PEM format):
+# ca_bundle_path: "/etc/pki/tls/certs/corporate-ca-bundle.pem"
+#
+# Java keystore with corporate CA imported (for Spark Ivy resolver):
+# java_cacerts_path: "/etc/pki/java/cacerts"
+#
+# To create the Java keystore from your corporate CA PEM:
+#   cp $JAVA_HOME/lib/security/cacerts ./custom-cacerts
+#   keytool -importcert -noprompt -trustcacerts \
+#     -alias corporate-ca \
+#     -file /path/to/corporate-ca.pem \
+#     -keystore ./custom-cacerts \
+#     -storepass changeit
+
+# ── Java ─────────────────────────────────────────────────────────────────────
+# java_home: "/usr/lib/jvm/java-17-openjdk"
+
+# ── Internal Maven mirror (for spark.jars.packages) ─────────────────────────
+# maven_repo_url: "https://artifactory.corp.example.com/maven-central/"
+
+# ── JDBC drivers ─────────────────────────────────────────────────────────────
+spark_jars_packages: []
+  # - org.postgresql:postgresql:42.7.3
+  # - com.microsoft.sqlserver:mssql-jdbc:12.6.3.jre11
+spark_jars_dir: docker/jars
+
+# ── Performance (network home directory workarounds) ─────────────────────────
+# Redirect caches to local disk if ~ is on NFS/CIFS:
+# ivy_cache_dir: "/tmp/openspark-ivy"
+# spark_local_dir: "/tmp/openspark-spark"
+
+spark_config:
+  spark.sql.session.timeZone: UTC
+  spark.sql.shuffle.partitions: "4"
+  spark.driver.memory: 2g
+  spark.ui.enabled: "false"

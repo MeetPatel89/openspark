@@ -1,0 +1,19 @@
+# Production configuration.
+# Paths and secrets MUST be provided via environment variables.
+# This file only sets safe defaults for Spark tuning.
+#
+# In managed Spark environments (Databricks, Fabric), JDBC drivers are
+# typically installed at the cluster/environment level rather than via
+# spark.jars.packages. Set spark_jars_packages to [] and configure
+# drivers through the platform's UI or infrastructure-as-code.
+
+app_name: openspark-prod
+spark_log_level: WARN
+
+spark_jars_packages: []
+
+spark_config:
+  spark.sql.session.timeZone: UTC
+  spark.sql.shuffle.partitions: "200"
+  spark.sql.adaptive.enabled: "true"
+  spark.sql.adaptive.coalescePartitions.enabled: "true"

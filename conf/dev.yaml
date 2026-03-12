@@ -1,0 +1,16 @@
+# Configuration for the shared development environment.
+# Secrets (JDBC_PASSWORD, storage keys) must come from environment variables.
+
+app_name: openspark-dev
+spark_master: "local[*]"
+spark_log_level: WARN
+
+input_base_path: abfss://raw@devstorageaccount.dfs.core.windows.net/data
+output_base_path: abfss://curated@devstorageaccount.dfs.core.windows.net/data
+
+spark_jars_packages: []
+  # - org.postgresql:postgresql:42.7.3
+
+spark_config:
+  spark.sql.session.timeZone: UTC
+  spark.sql.shuffle.partitions: "200"

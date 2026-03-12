@@ -1,0 +1,43 @@
+# Local development and CI execution via Docker Compose.
+#
+# Standard:
+#   docker compose build
+#   docker compose run --rm spark-app python -m jobs.run_customer_orders
+#
+# Corporate (proxy + CA cert):
+#   export HTTP_PROXY=http://proxy.corp:8080
+#   export HTTPS_PROXY=http://proxy.corp:8080
+#   export CA_CERT_FILE=docker/certs/corporate-ca.pem
+#   docker compose build
+#   docker compose run --rm spark-app python -m jobs.run_customer_orders
+
+services:
+  spark-app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        # Proxy and CA settings are forwarded from host env vars.
+        # Set them in your shell or .env file; if unset, these are empty (no-op).
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+        NO_PROXY: ${NO_PROXY:-}
+        CA_CERT_FILE: ${CA_CERT_FILE:-}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+        MAVEN_REPO_URL: ${MAVEN_REPO_URL:-}
+        BASE_REGISTRY: ${DOCKER_REGISTRY:-docker.io}
+    environment:
+      - OPENSPARK_ENV=local
+      # Forward proxy to runtime so Spark Ivy resolver works inside container
+      - HTTP_PROXY=${HTTP_PROXY:-}
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
+      - NO_PROXY=${NO_PROXY:-}
+    volumes:
+      # Mount source for live editing during development.
+      # Remove these mounts for CI / production runs.
+      - ./src:/app/src
+      - ./jobs:/app/jobs
+      - ./conf:/app/conf
+      - ./data:/app/data
+    working_dir: /app

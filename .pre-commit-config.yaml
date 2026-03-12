@@ -1,0 +1,79 @@
+# Pre-commit hooks using local tools (no network fetch required).
+#
+# These invoke ruff and mypy from the project's own dev dependencies,
+# so they work behind corporate firewalls without cloning repos from GitHub.
+#
+# Install: uv run pre-commit install
+#
+# If you have unrestricted internet and prefer the upstream repos, see the
+# commented-out "remote hooks" section at the bottom of this file.
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+      - id: trailing-whitespace
+        name: trailing whitespace
+        entry: uv run python -c "import sys; [sys.exit(1) for f in sys.argv[1:] if open(f,'rb').read().rstrip() != open(f,'rb').read().rstrip(b' \t')]"
+        language: system
+        types: [text]
+        stages: [pre-commit]
+        # Minimal check; for full pre-commit-hooks use the remote repo below.
+
+      - id: check-yaml
+        name: check yaml
+        entry: uv run python -c "import yaml, sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]"
+        language: system
+        types: [yaml]
+
+      - id: mypy
+        name: mypy
+        entry: uv run mypy src/
+        language: system
+        pass_filenames: false
+        types: [python]
+
+# ── Remote hooks (uncomment if you have unrestricted internet access) ────
+# These provide richer checks but require cloning repos from GitHub.
+# If behind a corporate proxy, set these env vars first:
+#   export HTTPS_PROXY=http://proxy.corp.example.com:8080
+#   export GIT_SSL_CAINFO=/path/to/corporate-ca-bundle.pem
+#
+# repos:
+#   - repo: https://github.com/astral-sh/ruff-pre-commit
+#     rev: v0.4.8
+#     hooks:
+#       - id: ruff
+#         args: [--fix]
+#       - id: ruff-format
+#
+#   - repo: https://github.com/pre-commit/pre-commit-hooks
+#     rev: v4.6.0
+#     hooks:
+#       - id: trailing-whitespace
+#       - id: end-of-file-fixer
+#       - id: check-yaml
+#       - id: check-added-large-files
+#         args: [--maxkb=500]
+#       - id: check-merge-conflict
+#       - id: detect-private-key
+#
+#   - repo: https://github.com/pre-commit/mirrors-mypy
+#     rev: v1.10.0
+#     hooks:
+#       - id: mypy
+#         additional_dependencies: [types-PyYAML]
+#         args: [--ignore-missing-imports]
+#         pass_filenames: false
+#         entry: mypy src/

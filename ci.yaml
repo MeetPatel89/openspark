@@ -1,0 +1,120 @@
+# Continuous Integration
+#
+# Runs on every push and pull request. Lints, type-checks, tests, and builds.
+# Java is needed for PySpark tests.
+#
+# Corporate / self-hosted runners:
+#   If running behind a proxy or with an internal registry, configure these
+#   as GitHub Actions secrets (Settings > Secrets > Actions):
+#     HTTP_PROXY, HTTPS_PROXY, PIP_INDEX_URL, PIP_TRUSTED_HOST
+#   They will be forwarded to all steps automatically.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.11"
+  JAVA_VERSION: "17"
+  OPENSPARK_ENV: test
+  # Corporate proxy / registry (empty by default; set via GitHub secrets)
+  HTTP_PROXY: ${{ secrets.HTTP_PROXY }}
+  HTTPS_PROXY: ${{ secrets.HTTPS_PROXY }}
+  NO_PROXY: ${{ secrets.NO_PROXY }}
+  PIP_INDEX_URL: ${{ secrets.PIP_INDEX_URL }}
+  PIP_TRUSTED_HOST: ${{ secrets.PIP_TRUSTED_HOST }}
+
+jobs:
+  quality:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Ruff format check
+        run: uv run ruff format --check src/ tests/ jobs/
+
+      - name: Ruff lint
+        run: uv run ruff check src/ tests/ jobs/
+
+      - name: Mypy
+        run: uv run mypy src/
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Run tests
+        run: uv run pytest --tb=short -q --cov=openspark --cov-report=term
+
+  build:
+    name: Build Package
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Build wheel and sdist
+        run: uv build
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # Optional: build Docker image on main branch
+  docker:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs: [quality, test]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -f docker/Dockerfile \
+            --build-arg HTTP_PROXY="${HTTP_PROXY:-}" \
+            --build-arg HTTPS_PROXY="${HTTPS_PROXY:-}" \
+            --build-arg PIP_INDEX_URL="${PIP_INDEX_URL:-}" \
+            --build-arg PIP_TRUSTED_HOST="${PIP_TRUSTED_HOST:-}" \
+            -t openspark:${{ github.sha }} .

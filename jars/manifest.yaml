@@ -1,0 +1,42 @@
+# Declarative JDBC driver manifest.
+#
+# Lists every JAR the project needs, pinned to exact versions with optional
+# sha256 checksums. The fetch script (scripts/fetch_jars.py) reads this file,
+# downloads each artifact, and verifies integrity.
+#
+# Usage:
+#   uv run python scripts/fetch_jars.py            # download to docker/jars/
+#   uv run python scripts/fetch_jars.py --verify    # verify existing jars
+#
+# To add a driver:
+#   1. Find its Maven coordinates (group:artifact:version)
+#   2. Add an entry below (sha256 is optional on first download)
+#   3. Run the fetch script - it prints the sha256 of each downloaded jar
+#   4. Paste the sha256 back into this file to pin it
+
+# Maven repository URL. Overridden by:
+#   1. --maven-repo CLI flag
+#   2. MAVEN_REPO_URL or OPENSPARK_MAVEN_REPO_URL env var
+# Default (when null): https://repo1.maven.org/maven2
+#
+# For corporate environments using Artifactory or Nexus:
+# repository: https://artifactory.corp.example.com/maven-central
+repository: null
+
+drivers:
+  # -- Uncomment and pin drivers as needed --
+
+  # - group: org.postgresql
+  #   artifact: postgresql
+  #   version: "42.7.3"
+  #   sha256: null  # run fetch script once, then paste the hash here
+
+  # - group: com.microsoft.sqlserver
+  #   artifact: mssql-jdbc
+  #   version: "12.6.3.jre11"
+  #   sha256: null
+
+  # - group: com.mysql
+  #   artifact: mysql-connector-j
+  #   version: "8.4.0"
+  #   sha256: null

@@ -1,0 +1,11 @@
+customer_id,name,email,country,signup_date
+1,Alice Johnson,alice@example.com,US,2023-01-15
+2,Bob Smith,bob.smith@widgets.co.uk,GB,2023-02-20
+3,Carlos García,carlos@empresa.es,ES,2023-03-10
+4,Diana Prince,diana@amazon.com,US,2023-04-05
+5,Eva Müller,eva.mueller@firma.de,DE,2023-05-12
+6,Frank Chen,frank.chen@tech.cn,CN,2023-06-01
+7,Grace Kim, grace@startup.kr ,KR,2023-07-22
+8,Hiro Tanaka,hiro@company.jp,jp,2023-08-14
+9,Isabella Rossi,isabella@azienda.it,IT,2023-09-30
+10,Jack O'Brien,jack@enterprise.ie, ie ,2023-10-18

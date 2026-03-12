@@ -1,0 +1,13 @@
+# Configuration for automated test runs (CI).
+
+app_name: openspark-test
+spark_master: "local[2]"
+spark_log_level: ERROR
+
+input_base_path: data/sample
+output_base_path: data/output
+
+spark_config:
+  spark.sql.session.timeZone: UTC
+  spark.sql.shuffle.partitions: "2"
+  spark.ui.enabled: "false"

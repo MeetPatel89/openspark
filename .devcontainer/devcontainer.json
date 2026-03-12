@@ -1,0 +1,45 @@
+// Dev Container for VS Code / GitHub Codespaces.
+// Provides a consistent Linux environment with Java + Spark + Python.
+// Forwards proxy and CA settings from the host for corporate environments.
+{
+    "name": "openspark-dev",
+    "build": {
+        "dockerfile": "../docker/Dockerfile",
+        "context": "..",
+        "args": {
+            "HTTP_PROXY": "${localEnv:HTTP_PROXY}",
+            "HTTPS_PROXY": "${localEnv:HTTPS_PROXY}",
+            "NO_PROXY": "${localEnv:NO_PROXY}",
+            "CA_CERT_FILE": "${localEnv:CA_CERT_FILE}",
+            "PIP_INDEX_URL": "${localEnv:PIP_INDEX_URL}",
+            "BASE_REGISTRY": "${localEnv:DOCKER_REGISTRY:docker.io}"
+        }
+    },
+    "remoteEnv": {
+        "HTTP_PROXY": "${localEnv:HTTP_PROXY}",
+        "HTTPS_PROXY": "${localEnv:HTTPS_PROXY}",
+        "NO_PROXY": "${localEnv:NO_PROXY}",
+        "SSL_CERT_FILE": "${localEnv:SSL_CERT_FILE}",
+        "REQUESTS_CA_BUNDLE": "${localEnv:REQUESTS_CA_BUNDLE}",
+        "UV_NATIVE_TLS": "true"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "charliermarsh.ruff",
+                "ms-toolsai.jupyter"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/usr/bin/python3",
+                "python.testing.pytestEnabled": true,
+                "editor.formatOnSave": true,
+                "[python]": {
+                    "editor.defaultFormatter": "charliermarsh.ruff"
+                }
+            }
+        }
+    },
+    "postCreateCommand": "pip install -e '.[dev]'"
+}
